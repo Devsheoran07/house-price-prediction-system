@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bharat Awas | AI Real Estate Valuation</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="glow-bg glow-1"></div>
+  <div class="glow-bg glow-2"></div>
+
+  <div class="app-wrapper">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-hotel"></i></div>
+        <div class="brand-text">
+          <span class="brand-name">Bharat Awas <span class="badge-ai">ML v2.4</span></span>
+          <span class="brand-sub">Pan-India Real Estate Valuation Engine</span>
+        </div>
+      </div>
+      <div class="coverage-tag">
+        <i class="fa-solid fa-map-location-dot"></i> 28 States & 8 UTs Covered
+      </div>
+    </nav>
+
+    <!-- Main Layout -->
+    <main class="dashboard-grid">
+      <!-- Input Panel -->
+      <section class="glass-card form-panel">
+        <div class="panel-header">
+          <div class="icon-bubble"><i class="fa-solid fa-sliders"></i></div>
+          <div>
+            <h2>Property Parameters</h2>
+            <p>Customize property specifications to estimate live market value</p>
+          </div>
+        </div>
+
+        <form id="valuation-form">
+          <!-- State Selection -->
+          <div class="form-group">
+            <label for="state"><i class="fa-solid fa-location-crosshairs"></i> State or Union Territory</label>
+            <div class="select-wrapper">
+              <select id="state" name="state" required>
+                {% for state in states %}
+                  <option value="{{ state }}" {% if state == 'Maharashtra' %}selected{% endif %}>{{ state }}</option>
+                {% endfor %}
+              </select>
+              <i class="fa-solid fa-chevron-down select-arrow"></i>
+            </div>
+          </div>
+
+          <!-- Zone Segmented Control -->
+          <div class="form-group">
+            <label><i class="fa-solid fa-city"></i> Locality Classification</label>
+            <div class="segmented-control">
+              <input type="radio" name="zone" id="zone-urban" value="Urban" checked>
+              <label for="zone-urban" class="segment-btn"><i class="fa-solid fa-building"></i> Urban Core</label>
+              
+              <input type="radio" name="zone" id="zone-suburban" value="Suburban">
+              <label for="zone-suburban" class="segment-btn"><i class="fa-solid fa-tree-city"></i> Suburban / Outskirts</label>
+            </div>
+          </div>
+
+          <!-- BHK Selector Pills -->
+          <div class="form-group">
+            <label><i class="fa-solid fa-bed"></i> Configuration (BHK)</label>
+            <div class="pill-selector" id="bhk-pills">
+              <button type="button" class="pill-btn" data-value="1">1 BHK</button>
+              <button type="button" class="pill-btn active" data-value="2">2 BHK</button>
+              <button type="button" class="pill-btn" data-value="3">3 BHK</button>
+              <button type="button" class="pill-btn" data-value="4">4 BHK</button>
+              <button type="button" class="pill-btn" data-value="5">5+ BHK</button>
+            </div>
+            <input type="hidden" id="bhk" name="bhk" value="2">
+          </div>
+
+          <!-- Bathrooms Selector Pills -->
+          <div class="form-group">
+            <label><i class="fa-solid fa-bath"></i> Number of Bathrooms</label>
+            <div class="pill-selector" id="bath-pills">
+              <button type="button" class="pill-btn" data-value="1">1</button>
+              <button type="button" class="pill-btn active" data-value="2">2</button>
+              <button type="button" class="pill-btn" data-value="3">3</button>
+              <button type="button" class="pill-btn" data-value="4">4</button>
+              <button type="button" class="pill-btn" data-value="5">5+</button>
+            </div>
+            <input type="hidden" id="bathrooms" name="bathrooms" value="2">
+          </div>
+
+          <!-- Area Numeric Field with Quick Tags -->
+          <div class="form-group">
+            <div class="label-split">
+              <label for="area_sqft"><i class="fa-solid fa-ruler-combined"></i> Built-up Area (Sq. Ft.)</label>
+              <span class="sqm-convert" id="sqm-display">≈ 111.48 Sq. Meters</span>
+            </div>
+            <div class="input-with-action">
+              <input type="number" id="area_sqft" name="area_sqft" min="250" max="15000" value="1200" step="25" required>
+              <span class="input-unit">SQ.FT</span>
+            </div>
+            <div class="quick-tags">
+              <span class="tag-chip" onclick="setArea(650)">Compact (650)</span>
+              <span class="tag-chip" onclick="setArea(1200)">Standard (1200)</span>
+              <span class="tag-chip" onclick="setArea(1850)">Spacious (1850)</span>
+              <span class="tag-chip" onclick="setArea(2600)">Luxury (2600)</span>
+            </div>
+          </div>
+
+          <!-- Age Range Slider -->
+          <div class="form-group">
+            <div class="label-split">
+              <label for="age"><i class="fa-solid fa-clock-rotate-left"></i> Property Age</label>
+              <span class="highlight-badge" id="age-badge">2 Years Old</span>
+            </div>
+            <div class="range-wrapper">
+              <input type="range" id="age" name="age" min="0" max="30" value="2">
+              <div class="range-labels">
+                <span>Brand New (0 Yrs)</span>
+                <span>15 Yrs</span>
+                <span>30+ Yrs</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="predict-btn" class="glow-submit-btn">
+            <span class="btn-text"><i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Market Valuation</span>
+            <div class="btn-loader hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> Processing Model...</div>
+          </button>
+        </form>
+      </section>
+
+      <!-- Output / Insights Panel -->
+      <section class="glass-card result-panel">
+        <!-- Initial Idle View -->
+        <div id="idle-state" class="idle-state">
+          <div class="radar-ping">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <h3>Valuation Dashboard Ready</h3>
+          <p>Select your property configuration on the left and trigger the AI valuation algorithm to see full financial projections.</p>
+        </div>
+
+        <!-- Populated State -->
+        <div id="active-state" class="active-state hidden">
+          <!-- Main Price Hero Banner -->
+          <div class="price-hero">
+            <div class="hero-top">
+              <span class="status-indicator"><span class="dot"></span> AI Estimation Result</span>
+              <span id="res-zone-badge" class="zone-pill">Urban Zone</span>
+            </div>
+            <div class="hero-price-container">
+              <h1 id="res-price" class="main-price">₹ 0.00</h1>
+            </div>
+            <p id="res-range" class="hero-range">Projected Market Range: ₹ 0.00 – ₹ 0.00</p>
+          </div>
+
+          <!-- Property Specs Quick Bar -->
+          <div class="specs-ribbon">
+            <div class="ribbon-item">
+              <i class="fa-solid fa-map-pin"></i>
+              <div>
+                <span class="r-label">State/UT</span>
+                <strong id="res-state">-</strong>
+              </div>
+            </div>
+            <div class="ribbon-item">
+              <i class="fa-solid fa-house-chimney"></i>
+              <div>
+                <span class="r-label">Configuration</span>
+                <strong id="res-config">-</strong>
+              </div>
+            </div>
+            <div class="ribbon-item">
+              <i class="fa-solid fa-chart-pie"></i>
+              <div>
+                <span class="r-label">Rate / Sq.Ft.</span>
+                <strong id="res-rate">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Finance & EMI Estimator Module -->
+          <div class="finance-card">
+            <div class="finance-header">
+              <h4><i class="fa-solid fa-calculator"></i> Home Loan EMI Projection</h4>
+              <span class="ltv-tag">80% Loan @ 8.5% (20 Yrs)</span>
+            </div>
+            <div class="finance-grid">
+              <div class="fin-box">
+                <span class="fin-label">20% Down Payment</span>
+                <span class="fin-val" id="res-downpayment">₹ 0</span>
+              </div>
+              <div class="fin-box">
+                <span class="fin-label">80% Bank Loan</span>
+                <span class="fin-val" id="res-loan">₹ 0</span>
+              </div>
+              <div class="fin-box highlight">
+                <span class="fin-label">Estimated Monthly EMI</span>
+                <span class="fin-val emi-val" id="res-emi">₹ 0 / mo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Market Factors Checklist -->
+          <div class="insights-card">
+            <h4><i class="fa-solid fa-shield-halved"></i> Predictive Factors Computed</h4>
+            <div class="factors-list">
+              <div class="factor-pill"><i class="fa-solid fa-check"></i> State Registration Rates Index</div>
+              <div class="factor-pill"><i class="fa-solid fa-check"></i> Structural Age Factor</div>
+              <div class="factor-pill"><i class="fa-solid fa-check"></i> Urban Density Index</div>
+              <div class="factor-pill"><i class="fa-solid fa-check"></i> Bathroom/BHK Balance Ratio</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
